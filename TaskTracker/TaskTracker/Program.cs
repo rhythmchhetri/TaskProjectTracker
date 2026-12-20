@@ -1,1 +1,4 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using TaskTracker.Services;
+
+ConsoleMenu menu = new ConsoleMenu();
+menu.Run();
