@@ -1,0 +1,52 @@
+﻿namespace TaskTracker.Models;
+
+// One task in the tracker
+public class TaskItem
+{
+    // Private field. Only this class can touch it directly
+    private string _title = "";
+
+    public int Id { get; set; }
+
+    // The Title is checked before it is saved, so it can never be empty
+    public string Title
+    {
+        get { return _title; }
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentException("Title cannot be empty.");
+            }
+            _title = value.Trim();
+        }
+    }
+
+    public string Description { get; set; } = "";
+    public DateTime DueDate { get; set; }
+    public Priority Priority { get; set; }
+    public string Assignee { get; set; } = "";
+    public TaskState Status { get; set; }
+
+    // Empty constructor. We need it later to load tasks from the JSON file
+    public TaskItem()
+    {
+    }
+
+    // Constructor used when the user creates a new task
+    public TaskItem(string title, string description, DateTime dueDate, Priority priority, string assignee)
+    {
+        Title = title;
+        Description = description;
+        DueDate = dueDate;
+        Priority = priority;
+        Assignee = assignee;
+        Status = TaskState.ToDo; // every new task starts as To Do
+    }
+
+    // Text shown when we print a task
+    public override string ToString()
+    {
+        return $"[{Id}] {Title} | Due: {DueDate:dd/MM/yyyy} | {Priority} | {Assignee} | {Status}";
+    }
+}
