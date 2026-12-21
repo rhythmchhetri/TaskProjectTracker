@@ -1,4 +1,5 @@
-﻿using TaskTracker.Models;
+﻿using System.Globalization;
+using TaskTracker.Models;
 
 namespace TaskTracker.Services;
 
@@ -21,7 +22,11 @@ public class ConsoleMenu
             switch (choice)
             {
                 case "1":
+                    AddTask();
+                    break;
                 case "2":
+                    ViewTasks();
+                    break;
                 case "3":
                 case "4":
                 case "5":
@@ -52,5 +57,94 @@ public class ConsoleMenu
         Console.WriteLine("6. Export report");
         Console.WriteLine("0. Exit");
         Console.Write("Choose an option: ");
+    }
+
+    // Asks the user for task details and adds the task
+    private void AddTask()
+    {
+        string title = ReadRequiredText("Title: ");
+
+        Console.Write("Description (optional): ");
+        string description = Console.ReadLine() ?? "";
+
+        DateTime dueDate = ReadDate();
+        Priority priority = ReadPriority();
+        string assignee = ReadRequiredText("Assignee: ");
+
+        try
+        {
+            TaskItem task = new TaskItem(title, description, dueDate, priority, assignee);
+            _project.AddTask(task);
+            Console.WriteLine($"Task added with ID {task.Id}.");
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine("Could not add task: " + ex.Message);
+        }
+    }
+
+    // Prints every task in the project
+    private void ViewTasks()
+    {
+        if (_project.Tasks.Count == 0)
+        {
+            Console.WriteLine("No tasks yet.");
+            return;
+        }
+
+        foreach (TaskItem task in _project.Tasks)
+        {
+            Console.WriteLine(task);
+        }
+    }
+
+    // Keeps asking until the user types something that is not empty
+    private string ReadRequiredText(string label)
+    {
+        while (true)
+        {
+            Console.Write(label);
+            string? text = Console.ReadLine();
+
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                return text.Trim();
+            }
+
+            Console.WriteLine("This cannot be empty.");
+        }
+    }
+
+    // Keeps asking until the user types a real date like 25/12/2026
+    private DateTime ReadDate()
+    {
+        while (true)
+        {
+            Console.Write("Due date (dd/MM/yyyy): ");
+            string? text = Console.ReadLine();
+
+            if (DateTime.TryParseExact(text, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date))
+            {
+                return date;
+            }
+
+            Console.WriteLine("Invalid date. Example: 25/12/2026");
+        }
+    }
+
+    // Keeps asking until the user picks 1, 2 or 3
+    private Priority ReadPriority()
+    {
+        while (true)
+        {
+            Console.Write("Priority (1 = Low, 2 = Medium, 3 = High): ");
+            string? text = Console.ReadLine();
+
+            if (text == "1") return Priority.Low;
+            if (text == "2") return Priority.Medium;
+            if (text == "3") return Priority.High;
+
+            Console.WriteLine("Invalid priority. Enter 1, 2 or 3.");
+        }
     }
 }
