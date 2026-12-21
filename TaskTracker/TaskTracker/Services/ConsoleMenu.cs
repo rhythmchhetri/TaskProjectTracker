@@ -28,6 +28,8 @@ public class ConsoleMenu
                     ViewTasks();
                     break;
                 case "3":
+                    UpdateTaskStatus();
+                    break;
                 case "4":
                 case "5":
                 case "6":
@@ -98,6 +100,33 @@ public class ConsoleMenu
         }
     }
 
+    // Lets the user pick a task and change its status
+    private void UpdateTaskStatus()
+    {
+        if (_project.Tasks.Count == 0)
+        {
+            Console.WriteLine("No tasks yet.");
+            return;
+        }
+
+        ViewTasks();
+        Console.WriteLine();
+
+        int id = ReadNumber("Enter the ID of the task to update: ");
+        TaskState newStatus = ReadStatus();
+
+        bool updated = _project.UpdateStatus(id, newStatus);
+
+        if (updated)
+        {
+            Console.WriteLine($"Task {id} is now {newStatus}.");
+        }
+        else
+        {
+            Console.WriteLine($"No task found with ID {id}.");
+        }
+    }
+
     // Keeps asking until the user types something that is not empty
     private string ReadRequiredText(string label)
     {
@@ -112,6 +141,23 @@ public class ConsoleMenu
             }
 
             Console.WriteLine("This cannot be empty.");
+        }
+    }
+
+    // Keeps asking until the user types a whole number
+    private int ReadNumber(string label)
+    {
+        while (true)
+        {
+            Console.Write(label);
+            string? text = Console.ReadLine();
+
+            if (int.TryParse(text, out int number))
+            {
+                return number;
+            }
+
+            Console.WriteLine("Invalid number. Please type a whole number.");
         }
     }
 
@@ -145,6 +191,22 @@ public class ConsoleMenu
             if (text == "3") return Priority.High;
 
             Console.WriteLine("Invalid priority. Enter 1, 2 or 3.");
+        }
+    }
+
+    // Keeps asking until the user picks 1, 2 or 3
+    private TaskState ReadStatus()
+    {
+        while (true)
+        {
+            Console.Write("New status (1 = To Do, 2 = In Progress, 3 = Done): ");
+            string? text = Console.ReadLine();
+
+            if (text == "1") return TaskState.ToDo;
+            if (text == "2") return TaskState.InProgress;
+            if (text == "3") return TaskState.Done;
+
+            Console.WriteLine("Invalid status. Enter 1, 2 or 3.");
         }
     }
 }
