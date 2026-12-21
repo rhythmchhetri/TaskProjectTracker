@@ -63,4 +63,17 @@ public class Project
         _tasks.Remove(task);
         return true;
     }
+
+    // Changes the status of a task. Returns false if the ID does not exist
+    public bool UpdateStatus(int id, TaskState newStatus)
+    {
+        TaskItem? task = GetTaskById(id);
+        if (task == null)
+        {
+            return false;
+        }
+
+        task.Status = newStatus;
+        return true;
+    }
 }
