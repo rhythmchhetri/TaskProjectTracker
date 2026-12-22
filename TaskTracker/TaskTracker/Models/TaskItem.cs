@@ -1,6 +1,6 @@
 ﻿namespace TaskTracker.Models;
 
-// One task in the tracker
+// One task in the tracker. BugTask and FeatureTask inherit from this class
 public class TaskItem
 {
     // Private field. Only this class can touch it directly
@@ -44,9 +44,15 @@ public class TaskItem
         Status = TaskState.ToDo; // every new task starts as To Do
     }
 
+    // Every kind of task gives its own label. Child classes replace this method
+    public virtual string GetTaskType()
+    {
+        return "Task";
+    }
+
     // Text shown when we print a task
     public override string ToString()
     {
-        return $"[{Id}] {Title} | Due: {DueDate:dd/MM/yyyy} | {Priority} | {Assignee} | {Status}";
+        return $"[{Id}] {GetTaskType()}: {Title} | Due: {DueDate:dd/MM/yyyy} | {Priority} | {Assignee} | {Status}";
     }
 }
