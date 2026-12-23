@@ -6,7 +6,13 @@ namespace TaskTracker.Services;
 // Shows the menu and reacts to what the user types
 public class ConsoleMenu
 {
-    private Project _project = new Project("My Project");
+    private readonly Project _project;
+
+    // The project is passed in from Program.cs. The menu does not create it
+    public ConsoleMenu(Project project)
+    {
+        _project = project;
+    }
 
     // Keeps showing the menu until the user chooses 0
     public void Run()
@@ -64,6 +70,8 @@ public class ConsoleMenu
     // Asks the user for task details and adds the task
     private void AddTask()
     {
+        int type = ReadTaskType();
+
         string title = ReadRequiredText("Title: ");
 
         Console.Write("Description (optional): ");
@@ -73,11 +81,38 @@ public class ConsoleMenu
         Priority priority = ReadPriority();
         string assignee = ReadRequiredText("Assignee: ");
 
+        // Extra questions that only bugs and features have
+        string steps = "";
+        int hours = 0;
+
+        if (type == 2)
+        {
+            steps = ReadRequiredText("Steps to reproduce: ");
+        }
+        else if (type == 3)
+        {
+            hours = ReadPositiveNumber("Estimated hours: ");
+        }
+
         try
         {
-            TaskItem task = new TaskItem(title, description, dueDate, priority, assignee);
+            TaskItem task;
+
+            if (type == 2)
+            {
+                task = new BugTask(title, description, dueDate, priority, assignee, steps);
+            }
+            else if (type == 3)
+            {
+                task = new FeatureTask(title, description, dueDate, priority, assignee, hours);
+            }
+            else
+            {
+                task = new TaskItem(title, description, dueDate, priority, assignee);
+            }
+
             _project.AddTask(task);
-            Console.WriteLine($"Task added with ID {task.Id}.");
+            Console.WriteLine($"{task.GetTaskType()} added with ID {task.Id}.");
         }
         catch (ArgumentException ex)
         {
@@ -161,6 +196,22 @@ public class ConsoleMenu
         }
     }
 
+    // Keeps asking until the user types a whole number bigger than 0
+    private int ReadPositiveNumber(string label)
+    {
+        while (true)
+        {
+            int number = ReadNumber(label);
+
+            if (number > 0)
+            {
+                return number;
+            }
+
+            Console.WriteLine("The number must be bigger than 0.");
+        }
+    }
+
     // Keeps asking until the user types a real date like 25/12/2026
     private DateTime ReadDate()
     {
@@ -175,6 +226,22 @@ public class ConsoleMenu
             }
 
             Console.WriteLine("Invalid date. Example: 25/12/2026");
+        }
+    }
+
+    // Keeps asking until the user picks 1, 2 or 3
+    private int ReadTaskType()
+    {
+        while (true)
+        {
+            Console.Write("Task type (1 = Normal task, 2 = Bug, 3 = Feature): ");
+            string? text = Console.ReadLine();
+
+            if (text == "1") return 1;
+            if (text == "2") return 2;
+            if (text == "3") return 3;
+
+            Console.WriteLine("Invalid type. Enter 1, 2 or 3.");
         }
     }
 

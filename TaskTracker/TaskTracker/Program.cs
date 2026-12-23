@@ -1,4 +1,6 @@
-﻿using TaskTracker.Services;
+﻿using TaskTracker.Models;
+using TaskTracker.Services;
 
-ConsoleMenu menu = new ConsoleMenu();
+Project project = new Project("My Project");
+ConsoleMenu menu = new ConsoleMenu(project);
 menu.Run();
