@@ -1,6 +1,13 @@
-﻿namespace TaskTracker.Models;
+﻿using System.Text.Json.Serialization;
 
-// One task in the tracker. BugTask and FeatureTask inherit from this class
+namespace TaskTracker.Models;
+
+// One task in the tracker. BugTask and FeatureTask inherit from this class.
+// The attributes below tell JSON how to save and load each kind of task
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "taskType")]
+[JsonDerivedType(typeof(TaskItem), "task")]
+[JsonDerivedType(typeof(BugTask), "bug")]
+[JsonDerivedType(typeof(FeatureTask), "feature")]
 public class TaskItem
 {
     // Private field. Only this class can touch it directly
@@ -28,7 +35,7 @@ public class TaskItem
     public string Assignee { get; set; } = "";
     public TaskState Status { get; set; }
 
-    // Empty constructor. We need it later to load tasks from the JSON file
+    // Empty constructor. JSON needs it to load tasks from the file
     public TaskItem()
     {
     }
