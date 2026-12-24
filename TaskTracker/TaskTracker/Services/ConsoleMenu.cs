@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using TaskTracker.Interfaces;
 using TaskTracker.Models;
 
 namespace TaskTracker.Services;
@@ -7,11 +8,13 @@ namespace TaskTracker.Services;
 public class ConsoleMenu
 {
     private readonly Project _project;
+    private readonly ILogger _logger;
 
-    // The project is passed in from Program.cs. The menu does not create it
-    public ConsoleMenu(Project project)
+    // The project and the logger are passed in from Program.cs. The menu does not create them
+    public ConsoleMenu(Project project, ILogger logger)
     {
         _project = project;
+        _logger = logger;
     }
 
     // Keeps showing the menu until the user chooses 0
@@ -113,10 +116,12 @@ public class ConsoleMenu
 
             _project.AddTask(task);
             Console.WriteLine($"{task.GetTaskType()} added with ID {task.Id}.");
+            _logger.Log($"Task created: ID {task.Id}, {task.GetTaskType()}, \"{task.Title}\", assigned to {task.Assignee}");
         }
         catch (ArgumentException ex)
         {
             Console.WriteLine("Could not add task: " + ex.Message);
+            _logger.Log("Task creation failed: " + ex.Message);
         }
     }
 
@@ -155,10 +160,12 @@ public class ConsoleMenu
         if (updated)
         {
             Console.WriteLine($"Task {id} is now {newStatus}.");
+            _logger.Log($"Status updated: task {id} is now {newStatus}");
         }
         else
         {
             Console.WriteLine($"No task found with ID {id}.");
+            _logger.Log($"Status update failed: no task with ID {id}");
         }
     }
 

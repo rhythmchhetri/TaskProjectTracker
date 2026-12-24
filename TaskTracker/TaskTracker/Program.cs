@@ -1,10 +1,12 @@
-﻿using TaskTracker.Models;
+﻿using TaskTracker.Interfaces;
+using TaskTracker.Models;
 using TaskTracker.Services;
 
-Logger.Instance.Log("Application started.");
+ILogger logger = Logger.Instance;
+logger.Log("Application started.");
 
 Project project = new Project("My Project");
-ConsoleMenu menu = new ConsoleMenu(project);
+ConsoleMenu menu = new ConsoleMenu(project, logger);
 menu.Run();
 
-Logger.Instance.Log("Application closed.");
+logger.Log("Application closed.");
