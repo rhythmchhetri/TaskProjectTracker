@@ -27,15 +27,25 @@ public class Project
             throw new ArgumentNullException(nameof(task), "Task cannot be null.");
         }
 
-        // Next ID = biggest ID so far + 1. The first task gets ID 1
-        int nextId = 1;
-        if (_tasks.Count > 0)
-        {
-            nextId = _tasks.Max(t => t.Id) + 1;
-        }
-
-        task.Id = nextId;
+        task.Id = GetNextId();
         _tasks.Add(task);
+    }
+
+    // Replaces the list with tasks loaded from the file
+    public void LoadTasks(IEnumerable<TaskItem> tasks)
+    {
+        _tasks.Clear();
+
+        foreach (TaskItem task in tasks)
+        {
+            // Keep the saved ID. Give a new ID only if it is missing or already used
+            if (task.Id <= 0 || GetTaskById(task.Id) != null)
+            {
+                task.Id = GetNextId();
+            }
+
+            _tasks.Add(task);
+        }
     }
 
     // Finds a task by ID. Returns null if there is no such task
@@ -75,5 +85,16 @@ public class Project
 
         task.Status = newStatus;
         return true;
+    }
+
+    // Next ID = biggest ID so far + 1. The first task gets ID 1
+    private int GetNextId()
+    {
+        if (_tasks.Count == 0)
+        {
+            return 1;
+        }
+
+        return _tasks.Max(t => t.Id) + 1;
     }
 }
