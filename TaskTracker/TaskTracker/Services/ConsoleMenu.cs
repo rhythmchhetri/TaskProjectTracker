@@ -4,16 +4,16 @@ using TaskTracker.Models;
 
 namespace TaskTracker.Services;
 
-// Shows the menu and reacts to what the user types
+// Shows the menu and reacts to what the user types. Screen work only
 public class ConsoleMenu
 {
-    private readonly Project _project;
+    private readonly TaskManager _manager;
     private readonly ILogger _logger;
 
-    // The project and the logger are passed in from Program.cs. The menu does not create them
-    public ConsoleMenu(Project project, ILogger logger)
+    // The manager and the logger are passed in from Program.cs
+    public ConsoleMenu(TaskManager manager, ILogger logger)
     {
-        _project = project;
+        _manager = manager;
         _logger = logger;
     }
 
@@ -114,27 +114,34 @@ public class ConsoleMenu
                 task = new TaskItem(title, description, dueDate, priority, assignee);
             }
 
-            _project.AddTask(task);
+            _manager.AddTask(task);
             Console.WriteLine($"{task.GetTaskType()} added with ID {task.Id}.");
-            _logger.Log($"Task created: ID {task.Id}, {task.GetTaskType()}, \"{task.Title}\", assigned to {task.Assignee}");
         }
         catch (ArgumentException ex)
         {
             Console.WriteLine("Could not add task: " + ex.Message);
             _logger.Log("Task creation failed: " + ex.Message);
         }
+        catch (IOException ex)
+        {
+            Console.WriteLine("Task added, but it could not be saved: " + ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Console.WriteLine("Task added, but there is no permission to save: " + ex.Message);
+        }
     }
 
-    // Prints every task in the project
+    // Prints every task
     private void ViewTasks()
     {
-        if (_project.Tasks.Count == 0)
+        if (_manager.Tasks.Count == 0)
         {
             Console.WriteLine("No tasks yet.");
             return;
         }
 
-        foreach (TaskItem task in _project.Tasks)
+        foreach (TaskItem task in _manager.Tasks)
         {
             Console.WriteLine(task);
         }
@@ -143,7 +150,7 @@ public class ConsoleMenu
     // Lets the user pick a task and change its status
     private void UpdateTaskStatus()
     {
-        if (_project.Tasks.Count == 0)
+        if (_manager.Tasks.Count == 0)
         {
             Console.WriteLine("No tasks yet.");
             return;
@@ -155,17 +162,24 @@ public class ConsoleMenu
         int id = ReadNumber("Enter the ID of the task to update: ");
         TaskState newStatus = ReadStatus();
 
-        bool updated = _project.UpdateStatus(id, newStatus);
-
-        if (updated)
+        try
         {
-            Console.WriteLine($"Task {id} is now {newStatus}.");
-            _logger.Log($"Status updated: task {id} is now {newStatus}");
+            if (_manager.UpdateStatus(id, newStatus))
+            {
+                Console.WriteLine($"Task {id} is now {newStatus}.");
+            }
+            else
+            {
+                Console.WriteLine($"No task found with ID {id}.");
+            }
         }
-        else
+        catch (IOException ex)
         {
-            Console.WriteLine($"No task found with ID {id}.");
-            _logger.Log($"Status update failed: no task with ID {id}");
+            Console.WriteLine("Status changed, but it could not be saved: " + ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Console.WriteLine("Status changed, but there is no permission to save: " + ex.Message);
         }
     }
 
