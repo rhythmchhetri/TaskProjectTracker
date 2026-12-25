@@ -40,6 +40,8 @@ public class ConsoleMenu
                     UpdateTaskStatus();
                     break;
                 case "4":
+                    SearchTasks();
+                    break;
                 case "5":
                 case "6":
                     Console.WriteLine("This feature is coming soon.");
@@ -180,6 +182,58 @@ public class ConsoleMenu
         catch (UnauthorizedAccessException ex)
         {
             Console.WriteLine("Status changed, but there is no permission to save: " + ex.Message);
+        }
+    }
+
+    // Lets the user search by ID, assignee or title
+    private void SearchTasks()
+    {
+        if (_manager.Tasks.Count == 0)
+        {
+            Console.WriteLine("No tasks yet.");
+            return;
+        }
+
+        Console.Write("Search by (1 = ID, 2 = Assignee, 3 = Title word): ");
+        string? choice = Console.ReadLine();
+
+        List<TaskItem> results = new List<TaskItem>();
+
+        if (choice == "1")
+        {
+            int id = ReadNumber("ID: ");
+            TaskItem? found = TaskSearcher.FindById(_manager.Tasks, id);
+
+            if (found != null)
+            {
+                results.Add(found);
+            }
+        }
+        else if (choice == "2")
+        {
+            string name = ReadRequiredText("Assignee: ");
+            results = TaskSearcher.SearchByAssignee(_manager.Tasks, name);
+        }
+        else if (choice == "3")
+        {
+            string word = ReadRequiredText("Title word: ");
+            results = TaskSearcher.SearchByTitle(_manager.Tasks, word);
+        }
+        else
+        {
+            Console.WriteLine("Invalid choice. Enter 1, 2 or 3.");
+            return;
+        }
+
+        if (results.Count == 0)
+        {
+            Console.WriteLine("No matching tasks.");
+            return;
+        }
+
+        foreach (TaskItem task in results)
+        {
+            Console.WriteLine(task);
         }
     }
 
