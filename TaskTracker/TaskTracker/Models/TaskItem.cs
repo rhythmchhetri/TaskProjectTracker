@@ -57,9 +57,20 @@ public class TaskItem
         return "Task";
     }
 
-    // Text shown when we print a task
+    // One table row. The numbers set how wide each column is
     public override string ToString()
     {
-        return $"[{Id}] {GetTaskType()}: {Title} | Due: {DueDate:dd/MM/yyyy} | {Priority} | {Assignee} | {Status}";
+        return $"{Id,-3} | {GetTaskType(),-7} | {Shorten(Title, 22),-22} | {DueDate:dd/MM/yyyy} | {Priority,-6} | {Shorten(Assignee, 10),-10} | {Status,-10}";
+    }
+
+    // Cuts long text so it does not push the columns out of line
+    private static string Shorten(string text, int maxLength)
+    {
+        if (text.Length <= maxLength)
+        {
+            return text;
+        }
+
+        return text.Substring(0, maxLength - 3) + "...";
     }
 }
