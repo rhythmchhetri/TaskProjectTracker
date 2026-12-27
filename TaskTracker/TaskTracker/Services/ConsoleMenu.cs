@@ -43,6 +43,8 @@ public class ConsoleMenu
                     SearchTasks();
                     break;
                 case "5":
+                    SortTasks();
+                    break;
                 case "6":
                     Console.WriteLine("This feature is coming soon.");
                     break;
@@ -143,10 +145,7 @@ public class ConsoleMenu
             return;
         }
 
-        foreach (TaskItem task in _manager.Tasks)
-        {
-            Console.WriteLine(task);
-        }
+        PrintTasks(_manager.Tasks);
     }
 
     // Lets the user pick a task and change its status
@@ -231,7 +230,62 @@ public class ConsoleMenu
             return;
         }
 
-        foreach (TaskItem task in results)
+        PrintTasks(results);
+    }
+
+    // Lets the user sort by priority or due date, with a manual or built-in sort
+    private void SortTasks()
+    {
+        if (_manager.Tasks.Count == 0)
+        {
+            Console.WriteLine("No tasks yet.");
+            return;
+        }
+
+        Console.Write("Sort by (1 = Priority, 2 = Due date): ");
+        string? field = Console.ReadLine();
+
+        if (field != "1" && field != "2")
+        {
+            Console.WriteLine("Invalid choice. Enter 1 or 2.");
+            return;
+        }
+
+        Console.Write("Method (1 = Manual insertion sort, 2 = Built-in sort): ");
+        string? method = Console.ReadLine();
+
+        if (method != "1" && method != "2")
+        {
+            Console.WriteLine("Invalid choice. Enter 1 or 2.");
+            return;
+        }
+
+        List<TaskItem> sorted;
+
+        if (field == "1" && method == "1")
+        {
+            sorted = TaskSorter.InsertionSortByPriority(_manager.Tasks);
+        }
+        else if (field == "1")
+        {
+            sorted = TaskSorter.BuiltInSortByPriority(_manager.Tasks);
+        }
+        else if (method == "1")
+        {
+            sorted = TaskSorter.InsertionSortByDueDate(_manager.Tasks);
+        }
+        else
+        {
+            sorted = TaskSorter.BuiltInSortByDueDate(_manager.Tasks);
+        }
+
+        PrintTasks(sorted);
+    }
+
+    // Prints a list of tasks, one per line
+    private void PrintTasks(IReadOnlyList<TaskItem> tasks)
+    {
+        foreach (TaskItem task in tasks)
         {
             Console.WriteLine(task);
         }
