@@ -9,12 +9,14 @@ public class ConsoleMenu
 {
     private readonly TaskManager _manager;
     private readonly ILogger _logger;
+    private readonly ReportExporter _exporter;
 
     // The manager and the logger are passed in from Program.cs
     public ConsoleMenu(TaskManager manager, ILogger logger)
     {
         _manager = manager;
         _logger = logger;
+        _exporter = new ReportExporter(logger);
     }
 
     // Keeps showing the menu until the user chooses 0
@@ -46,7 +48,7 @@ public class ConsoleMenu
                     SortTasks();
                     break;
                 case "6":
-                    Console.WriteLine("This feature is coming soon.");
+                    ExportReport();
                     break;
                 case "0":
                     Console.WriteLine("Goodbye.");
@@ -280,6 +282,29 @@ public class ConsoleMenu
         }
 
         PrintTasks(sorted);
+    }
+
+    // Saves overdue and upcoming tasks into a CSV file
+    private void ExportReport()
+    {
+        string filePath = Path.Combine(AppContext.BaseDirectory, "Data", "report.csv");
+
+        try
+        {
+            int count = _exporter.Export(_manager.Tasks, filePath, DateTime.Today);
+            Console.WriteLine($"Report saved with {count} task(s).");
+            Console.WriteLine(filePath);
+        }
+        catch (IOException ex)
+        {
+            Console.WriteLine("Could not save the report. Close it in Excel and try again.");
+            _logger.Log("Report export failed: " + ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Console.WriteLine("No permission to save the report.");
+            _logger.Log("Report export failed: " + ex.Message);
+        }
     }
 
     // Prints a list of tasks, one per line
