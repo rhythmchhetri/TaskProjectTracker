@@ -105,20 +105,8 @@ public class ConsoleMenu
 
         try
         {
-            TaskItem task;
-
-            if (type == 2)
-            {
-                task = new BugTask(title, description, dueDate, priority, assignee, steps);
-            }
-            else if (type == 3)
-            {
-                task = new FeatureTask(title, description, dueDate, priority, assignee, hours);
-            }
-            else
-            {
-                task = new TaskItem(title, description, dueDate, priority, assignee);
-            }
+            // The factory picks the right class for the chosen type
+            TaskItem task = TaskItemFactory.Create(type, title, description, dueDate, priority, assignee, steps, hours);
 
             _manager.AddTask(task);
             Console.WriteLine($"{task.GetTaskType()} added with ID {task.Id}.");
@@ -310,6 +298,10 @@ public class ConsoleMenu
     // Prints a list of tasks, one per line
     private void PrintTasks(IReadOnlyList<TaskItem> tasks)
     {
+        // Column headings. The widths match the ones in TaskItem.ToString()
+        Console.WriteLine($"{"ID",-3} | {"Type",-7} | {"Title",-22} | {"Due date",-10} | {"Prio",-6} | {"Assignee",-10} | {"Status",-10} | Details");
+        Console.WriteLine(new string('-', 95));
+
         foreach (TaskItem task in tasks)
         {
             Console.WriteLine(task);
