@@ -38,8 +38,8 @@ public static class TaskSorter
             TaskItem current = sorted[i];
             int j = i - 1;
 
-            // Shift tasks one place to the right until the spot is found
-            while (j >= 0 && sorted[j].DueDate < current.DueDate)
+            // Shift later dates one place to the right
+            while (j >= 0 && sorted[j].DueDate > current.DueDate)
             {
                 sorted[j + 1] = sorted[j];
                 j--;
