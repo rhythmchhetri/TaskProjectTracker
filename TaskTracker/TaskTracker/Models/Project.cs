@@ -38,6 +38,12 @@ public class Project
 
         foreach (TaskItem task in tasks)
         {
+            // A damaged file can contain "null" instead of a task. Skip it
+            if (task == null)
+            {
+                continue;
+            }
+
             // Keep the saved ID. Give a new ID only if it is missing or already used
             if (task.Id <= 0 || GetTaskById(task.Id) != null)
             {
