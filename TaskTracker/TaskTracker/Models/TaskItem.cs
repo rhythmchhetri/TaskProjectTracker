@@ -10,8 +10,9 @@ namespace TaskTracker.Models;
 [JsonDerivedType(typeof(FeatureTask), "feature")]
 public class TaskItem
 {
-    // Private field. Only this class can touch it directly
+    // Private fields. Only this class can touch them directly
     private string _title = "";
+    private string _assignee = "";
 
     public int Id { get; set; }
 
@@ -32,7 +33,14 @@ public class TaskItem
     public string Description { get; set; } = "";
     public DateTime DueDate { get; set; }
     public Priority Priority { get; set; }
-    public string Assignee { get; set; } = "";
+
+    // A damaged file can contain "null" here. Store empty text instead
+    public string Assignee
+    {
+        get { return _assignee; }
+        set { _assignee = value ?? ""; }
+    }
+
     public TaskState Status { get; set; }
 
     // Empty constructor. JSON needs it to load tasks from the file
