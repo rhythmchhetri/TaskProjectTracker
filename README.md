@@ -52,6 +52,16 @@ In Visual Studio choose **Test > Run All Tests**. GitHub Actions also runs the t
 
 **Errors.** A damaged data file does not crash the app. If the JSON cannot be read, a `.bad` copy is kept.
 
+## Diagrams
+
+### Class diagram
+
+![Class diagram](docs/ClassDiagram.png)
+
+### Sequence diagram: adding a task
+
+![Sequence diagram](docs/SequenceDiagram.png)
+
 ## Folders
 
 - `TaskTracker/TaskTracker`: the app (`Models`, `Services`, `Interfaces`)
